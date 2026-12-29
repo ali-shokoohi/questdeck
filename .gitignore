@@ -1,0 +1,6 @@
+/QuestDeck-Master-Prompt.md
+__pycache__/
+node_modules/
+/.venv/
+/artifacts/
+/dist/
