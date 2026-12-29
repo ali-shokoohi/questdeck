@@ -1,0 +1,1 @@
+{"version":1,"id":"bad","lang":"fa","title":"آزمون","theme":"atlas","entry":"a","scenes":[{"id":"a","title":"حلقه","choices":[{"id":"loop","label":"تکرار","to":"a"}]}]}

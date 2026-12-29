@@ -1,0 +1,4 @@
+{"version":1,"id":"trial","lang":"en","title":"<i> \"'</script><script>throw 9</script>","theme":"paper","entry":"a","scenes":[
+ {"id":"a","title":"Predict","choices":[{"id":"cold","label":"Cold","to":"b","points":1},{"id":"hot","label":"Hot","to":"b"}]},
+ {"id":"b","title":"Compare","choices":[{"id":"again","label":"Again","to":"a"},{"id":"done","label":"Finish","to":"c"}]},
+ {"id":"c","title":"Complete","end":true}]}

@@ -1,0 +1,4 @@
+* {box-sizing:border-box}
+body {font:17px/1.47 system-ui,sans-serif;color:#1d1d1f;background:white;margin:auto;max-width:1440px;padding:24px;overflow-wrap:anywhere}
+button {font:inherit;cursor:pointer;padding:11px 22px;border:0;border-radius:30px;background:#0066cc;color:white;min-height:44px}
+:focus-visible {outline:3px solid #0071e3;outline-offset:3px}
