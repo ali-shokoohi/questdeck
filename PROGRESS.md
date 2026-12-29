@@ -4,3 +4,4 @@
 2. Authoring — official `skills-ref validate skills/questdeck` passed. Five focused guides and 20 evaluation fixtures (not executed). Next: test the v1 graph and packaging.
 3. Minimal player — 9 Python failures (missing build.py) → 9 passed; isolated Chromium file smoke rendered literal closing tags and reached Complete via Cold → Finish. Next: replayable state and responsive themes.
 4. Player — all six state tests red then green, Python 9 green, Chromium navigated Cold → Again → Hot → Finish → Replay. Four themes and fa font embedding implemented; full visual and language checks in M6. Next: distribution and probes.
+5. Distribution — six installer/ZIP tests failed before scripts, then all 15 Python + 6 JS passed. All three separate probes completed offline (docs/probes.md). Next: demos, interaction and visual review.

@@ -1,7 +1,9 @@
 import base64
 import html
 import json
+import sys
 from string import Template
+sys.dont_write_bytecode = True
 from validate import ROOT, run, require
 
 
