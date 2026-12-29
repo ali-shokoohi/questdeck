@@ -29,21 +29,25 @@ def inventory(root, source=False):
     return files
 
 
-def location(args):
+def location(args, agent):
     if args.dest:
         return args.dest.absolute()/'questdeck'
     base = Path.home() if args.scope == 'user' else Path.cwd()
-    folder = base/AGENTS[args.agent]
-    if args.agent == 'opencode' and args.scope == 'user':
+    folder = base/AGENTS[agent]
+    if agent == 'opencode' and args.scope == 'user':
         folder = Path(os.getenv('XDG_CONFIG_HOME') or base/'.config')/'opencode'
     return folder/'skills/questdeck'
 
 
 def manage(args):
-    dest = location(args)
+    dest = location(args, args.agent)
     action = args.action
     if any(p.is_symlink() for p in [dest,*dest.parents]) or dest.resolve().is_relative_to(SOURCE):
         raise ValueError('conflict: unsafe destination')
+    if args.agent in ('codex','claude') and action == 'install' and not dest.exists():
+        native = location(args, 'opencode')
+        if native.exists():
+            raise ValueError(f'conflict: migrate native OpenCode copy first: {native}')
     if not args.dest and args.agent == 'opencode' and not dest.exists() and action == 'install':
         base = Path.home() if args.scope == 'user' else Path.cwd()
         roots = [base] if args.scope == 'user' else [base,*base.parents]

@@ -59,6 +59,12 @@ class Install(unittest.TestCase):
         self.cmd('install','--dest',self.project,fail=True)
         self.assertFalse((self.home/'SKILL.md').exists())
 
+    def test_reverse_shared_order_requires_migration(self):
+        self.cmd('install','--agent','opencode')
+        for peer in ('codex','claude'):
+            self.cmd('install','--agent',peer,fail=True)
+        self.assertEqual(len(list(self.project.rglob('SKILL.md'))),1)
+
     def test_update_from_old_manifest(self):
         self.cmd('install','--dest',self.home)
         dest = self.home/'questdeck'; manifest = dest/'.questdeck.json'
