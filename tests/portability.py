@@ -26,6 +26,13 @@ def check_skill(skill):
         ref = (skill/target).resolve()
         if not ref.is_relative_to(skill) or not ref.is_file() or not ref.stat().st_size:
             raise ValueError(f'Unresolved reference: {target}')
+    source = ROOT/'skills/questdeck'
+    expected = {p.relative_to(source):p.read_bytes() for p in source.rglob('*')
+                if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc'}
+    actual = {p.relative_to(skill):p.read_bytes() for p in skill.rglob('*')
+              if p.is_file() and p != skill/'.questdeck.json'}
+    if expected != actual:
+        raise ValueError('Installed resources do not match the source package')
 
 
 def prove(method):
