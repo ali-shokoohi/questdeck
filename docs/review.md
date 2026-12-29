@@ -9,3 +9,5 @@ Browser reconnaissance: isolated file URL, network idle, enumerate buttons, insp
 - Strategy: initial verdict rule ended halfway across the spread. Extended it across both plans. Reviewed the revised comparison at 1366 and 360; each pair of indices stays with its plan when stacked. Vertical scrolling is intentional. Added Resume to preserve the decision after presenter jumps without storage.
 
 Reviewed states above via screenshot montages. Other captured states are automation evidence, not individually reviewed. Manual visual/reading-order inspection plus keyboard and axe checks are not a screen-reader study or certification. Selected screenshots in `screenshots/`; all test captures regenerate under `artifacts/screens/`.
+
+Follow-up: added a second track for sales → Baran → destination → monitor, driven by actual choices. Reviewed the expanded network mission at 1366 and 360; replaced repeated unknowns with a single pending decision per node and reviewed the final 360 capture. Tested read-only vs writable sales access on opposite paths.

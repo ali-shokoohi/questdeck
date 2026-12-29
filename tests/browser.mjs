@@ -76,9 +76,11 @@ async function exercise(browser,engine,name,[width,height]) {
         await choices.nth(index).click();
       }
       assert.match(await text(),/امتیاز: ۷/);await inspect('report',true);
+      assert.match(await p.locator('.system').innerText(),/فقط خواندن/);
       await click('بازگشت');await choices.nth(1).click();assert.match(await text(),/امتیاز: ۶/);
       await click('بازی دوباره');await click('ورود به قلعه');await choices.nth(1).click();
       assert.match(await text(),/در خطر/);
+      assert.match(await p.locator('.system').innerText(),/امکان تغییر/);
     } else {
       assert.ok(await btn('Increase A Reach').isDisabled());
       await btn('Reduce A Reach').dblclick();assert.ok(await btn('Protect both').isDisabled());

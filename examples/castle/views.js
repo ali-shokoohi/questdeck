@@ -22,6 +22,22 @@ views.map = ({root,scene,history,el,number}) => {
     route.append(item);
   });
   root.append(route);
+  if (results.length) {
+    const flow=el('ol',null,'system');
+    flow.setAttribute('aria-label','وضعیت مسیر گزارش باران');
+    root.append(el('style',`.system{display:flex;list-style:none;padding:12px 0;border-block:1px solid #aaa;gap:12px}.system li{flex:1}.system strong{display:block}.system li+li{border-inline-start:2px solid #0066cc;padding-inline-start:12px}@media(max-width:640px){.system{display:block}.system li+li{margin-block-start:8px}.system strong{display:inline;margin-inline-end:8px}}`));
+    const impact=(i,safe,risk)=>results[i] ? (results[i].points?safe:risk) : 'در انتظار تصمیم';
+    const pipeline=[
+      ['فروش',impact(0,'فقط خواندن','امکان تغییر سفارش')],
+      ['باران',impact(1,'محیط جدا','محیط مشترک')+(results[2]?'، '+impact(2,'کلید در خزانه','کلید در گفت‌وگو'):'')],
+      ['مقصد',impact(3,'فقط API داخلی','خروج آزاد')+(results[4]?'، '+impact(4,'با بازبینی','ارسال خودکار'):'')],
+      ['نگهبان',impact(5,'هشدار فعال','بدون هشدار')]
+    ];
+    for (const [name,state] of pipeline) {
+      const node=el('li');node.append(el('strong',name),el('span',state));flow.append(node);
+    }
+    root.append(flow);
+  }
   if(scene.end) {
     const archive=el('ol',null,'archive');
     for(const c of results) archive.append(el('li',`${c.label} (${number(c.points||0)}) — ${c.why}`));
