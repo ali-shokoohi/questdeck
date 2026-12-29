@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<title>The Concurrency Lab</title>
+<style>* {box-sizing:border-box}
+body {font:17px/1.47 system-ui,sans-serif;color:#1d1d1f;background:white;margin:auto;max-width:1440px;padding:24px;overflow-wrap:anywhere}
+button {font:inherit;cursor:pointer;padding:11px 22px;border:0;border-radius:30px;background:#0066cc;color:white;min-height:44px}
+:focus-visible {outline:3px solid #0071e3;outline-offset:3px}
+header,footer,.actions,.row {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer {font-size:14px;font-weight:600;padding-block:12px;border-block-end:1px solid #e0e0e0}
+footer {margin-block-start:32px;border-block-start:1px solid #e0e0e0;border-block-end:none;align-items:flex-start}
+main {padding-block:32px 12px}
+h1 {font:600 56px/1.07 system-ui,sans-serif;letter-spacing:-.28px;margin:0 0 24px;text-wrap:balance}
+h2 {font-size:24px;line-height:1.25}
+p {max-width:68ch}
+.lead {font-size:clamp(17px,1.5vw,22px);margin-block:12px 24px}
+img,svg,audio,select,textarea,details,input {max-width:100%}
+img {display:block;max-height:40vh}
+summary,select {cursor:pointer;padding:12px 0;min-height:44px}
+textarea {display:block;width:100%;min-height:80px;margin-block:12px}
+button {transition:transform .16s;overflow-wrap:anywhere;max-width:100%}
+button:hover {filter:brightness(.91)}
+button:active {transform:scale(.95)}
+button:disabled {background:#e0e0e0;color:#555;cursor:default}
+.utility {background:#f5f5f7;color:#1d1d1f;border-radius:8px;font-weight:600}
+.feedback:not(:empty) {padding:12px 17px;border-inline-start:4px solid #0066cc;background:#f5f5f7;color:#1d1d1f;margin-block:12px}
+.actions:not(:empty),.score {margin-block-start:24px}
+.score {display:block;font-size:24px}
+.paper main {max-width:980px;margin:auto;padding-block:8vh;animation:appear .24s}
+.paper .actions {flex-direction:column;align-items:stretch;max-width:36rem}
+.paper .choice {text-align:start}
+.console {background:#1d1d1f;color:white;font-family:ui-monospace,monospace}
+.console header {color:#ccc;letter-spacing:.08em}
+.console button {border-radius:8px}
+.console .choice {background:white;color:#1d1d1f}
+.console .experiment {animation:appear .16s steps(3)}
+.console :focus-visible {outline-color:#2997ff}
+.editorial {max-width:1240px}
+.editorial header {border-block:2px solid;justify-content:center;text-transform:uppercase;letter-spacing:.16em;text-align:center}
+.editorial h1,.editorial h2 {font-family:Georgia,serif;font-weight:400}
+.editorial h1 {font-size:clamp(36px,6vw,88px);letter-spacing:-.035em;max-width:22ch}
+.editorial .choice {background:#1d1d1f;border-radius:0}
+.editorial .experiment {animation:rise .32s}
+.editorial .ruling {max-width:none}
+.console main {max-width:1100px;margin:auto}
+.console .utility {background:#272729;color:white;border:1px solid #aaa}
+.console button:disabled {background:#444;color:#ddd}
+:lang(fa) body,html[lang=fa] h1 {font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8;letter-spacing:normal}
+.atlas {max-width:1140px;background:#f5f5f7}
+.atlas h1 {line-height:1.45;text-align:center}
+.atlas .lead {margin-inline:auto;text-align:center}
+.atlas .choice {flex:1 1 260px;border:2px solid #0066cc;background:white;color:#0066cc;border-radius:12px;font-weight:600}
+.atlas .choice:hover {background:#0066cc;color:white}
+.atlas .experiment {animation:appear .4s}
+.atlas .utility,.atlas .feedback {background:white}
+@keyframes appear {from {opacity:.6}}
+@keyframes rise {from {transform:translateY(8px)}}
+@media(max-width:1068px){h1{font-size:40px}}
+@media(max-width:640px){body{padding:17px}h1{font-size:34px}main,.paper main{padding-block:24px 8px}.actions{align-items:stretch;flex-direction:column}.atlas .choice{flex:auto}}
+@media(max-width:419px){h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body class="console">
+<header>The Concurrency Lab</header>
+<main></main>
+<footer></footer>
+<template id="licenses">MIT License
+
+Copyright (c) 2026 QuestDeck contributors (original work only)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</template>
+<script type="application/json" id="source">{"entry": "predict", "id": "lab-v1", "lang": "en", "scenes": [{"body": "A and B both read an empty table before either writes. Each uses its own transaction. Without a unique constraint, how many rows can commit?", "choices": [{"id": "one", "label": "Only one row", "to": "race", "why": "Transactions group work, but these reads do not reserve an absent key. Test your prediction."}, {"id": "two", "label": "Two rows", "to": "race", "why": "Both checks can pass before either insert. Reproduce that overlap."}], "id": "predict", "title": "One handle. Two requests.", "view": "forecast"}, {"body": "Advance either request one step at a time. Try to commit two copies of @nova.", "choices": [{"id": "reproduced", "label": "Add UNIQUE(handle)", "to": "guard", "why": "The second stale check let a duplicate through. Now the database enforces the invariant."}], "hint": "Check A, check B, then insert both.", "id": "race", "title": "Make the race happen.", "view": "trace"}, {"body": "Interleave both checks again. Use INSERT … ON CONFLICT (handle) DO NOTHING RETURNING id. An empty result means handle taken.", "choices": [{"id": "resolved", "label": "Explain the result", "to": "report", "why": "Only one insert returned an ID. The other request received an explicit conflict response."}], "id": "guard", "title": "Race the constraint.", "view": "trace"}, {"body": "Two stale reads, two rows without protection, one with UNIQUE. Keep the precheck for feedback, never as the guarantee. Our deterministic READ COMMITTED model uses ordinary non-locking reads and atomic insert + commit steps. Real overlapping writes may wait. Stronger isolation may instead abort a transaction and require a retry.", "end": true, "id": "report", "title": "Protect the write."}], "theme": "console", "title": "The Concurrency Lab", "version": 1}</script>
+<script>
+'use strict';
+if (typeof module !== 'undefined') module.exports.session = session;
+function session(deck, storage) {
+  const scenes = new Map(deck.scenes.map(s => [s.id, s]));
+  const key = `questdeck:${deck.version}:${deck.id}`;
+  let start = deck.entry, history = [], epoch = 0, preview = false;
+  let checkpoint;
+  const at = path => path.at(-1)?.to ?? start;
+  const allowed = (c, path) => !c.requires || path.some(x => x.id === c.requires);
+  function step(path, id) {
+    const c = scenes.get(at(path)).choices?.find(x => x.id === id);
+    if (!c || !allowed(c, path)) return null;
+    const index = [start, ...path.map(x => x.to)].indexOf(c.to);
+    return index < 0 ? [...path, c] : path.slice(0, index);
+  }
+  function commit(path) {
+    history = path;
+    epoch++;
+    try {if (!preview) storage?.().setItem(key, api.export())} catch { /* memory only */ }
+    return true;
+  }
+  const api = {
+    get scene() {return scenes.get(at(history))},
+    get history() {return history.slice()},
+    get epoch() {return epoch},
+    get preview() {return preview},
+    get complete() {return !preview && !!api.scene.end},
+    get score() {return preview ? 0 : history.reduce((n,c) => n+(c.points || 0), 0)},
+    available(c) {return allowed(c, history)},
+    choose(id, token = epoch) {
+      const path = token === epoch && step(history, id);
+      return !!path && commit(path);
+    },
+    back() {return history.length > 0 && commit(history.slice(0,-1))},
+    reset() {preview = false; start = deck.entry; commit([])},
+    jump(id) {
+      if (!deck.presenter || !scenes.has(id)) return false;
+      if (!preview) checkpoint = api.export();
+      preview = true; start = id;
+      return commit([]);
+    },
+    resume() {return preview && api.restore(checkpoint)},
+    export() {return JSON.stringify({key, path:history.map(c => c.id)})},
+    restore(text) {
+      let saved;
+      try { saved = JSON.parse(text) } catch {return false}
+      if (saved?.key !== key || !Array.isArray(saved.path) || saved.path.length >= scenes.size) return false;
+      const old = start;
+      start = deck.entry;
+      let path = [];
+      for (const id of saved.path) {
+        const next = step(path,id);
+        if (!next || next.length <= path.length) {start = old; return false}
+        path = next;
+      }
+      preview = false;
+      commit(path);
+      return true;
+    }
+  };
+  try {if (storage) api.restore(storage().getItem(key))} catch { /* storage unavailable */ }
+  return api;
+}
+
+const views = Object.create(null);
+function model(schedule, guarded) {
+  const rows=[], trace=[], phase={A:0,B:0};
+  let conflict;
+  for (const id of schedule) {
+    if (phase[id]===2) continue;
+    let result;
+    if (!phase[id]) {
+      phase[id]=rows.length ? 2 : 1;
+      result=rows.length ? 'CHECK → taken · stop' : 'CHECK → available';
+    } else {
+      phase[id]=2;
+      if (guarded && rows.length) {
+        conflict=id; result='INSERT → no ID · 409 Conflict';
+      } else {
+        rows.push(id); result='INSERT → committed';
+      }
+    }
+    trace.push(`${id}  ${result}`);
+  }
+  return {rows,trace,phase,conflict};
+}
+
+views.forecast = ({root,el}) => {
+  root.append(el('p','DETERMINISTIC SIMULATION   /   READ COMMITTED'));
+  const graphic = el('div');
+  graphic.innerHTML = `<svg viewBox="0 0 720 146" role="img" aria-label="Requests A and B both see zero rows for nova">
+    <g stroke="#2997ff" stroke-width="3" fill="none"><path d="M160 35 H330 L390 73 H490 M160 111 H330 L390 73"/><circle cx="390" cy="73" r="7" fill="#2997ff"/></g>
+    <g fill="#272729" stroke="#ccc"><rect x="1" y="6" width="159" height="58" rx="8"/><rect x="1" y="82" width="159" height="58" rx="8"/><rect x="490" y="22" width="229" height="102" rx="8"/></g>
+    <g fill="white" font-size="24"><text x="18" y="43">A · @nova</text><text x="18" y="119">B · @nova</text><text x="516" y="65">handles</text><text x="516" y="98" fill="#ccc">0 rows</text></g></svg>`;
+  graphic.style.maxWidth='840px';root.append(graphic);
+};
+
+views.trace = ({scene,root,el,button,choose}) => {
+  const guarded=scene.id==='guard';
+  let schedule='';
+  const style=el('style',`.bench{display:grid;grid-template-columns:3fr 2fr;gap:24px}.db{padding:17px;background:#272729;border-inline-start:4px solid #2997ff}.db p{margin:8px 0}.bench li{padding-block:5px}.bench button{min-width:145px}.bench h2{font:600 17px system-ui;margin-block-start:0}.timeline{line-height:1.55;padding-inline-start:32px}@media(max-width:834px){.bench{grid-template-columns:1fr;gap:12px}}`);
+  const bench=el('div',null,'bench'), lane=el('div'), keys=el('div',null,'row');
+  const log=el('ol',null,'timeline'), db=el('div',null,'db'), result=el('p');
+  result.setAttribute('role','status');
+  const action=scene.choices[0], next=button(action.label,()=>choose(action.id),'choice');
+  const controls=['A','B'].map(id=>button(id,()=>{schedule+=id;draw()},'choice'));
+  keys.append(...controls); lane.append(el('h2','01   /   Request timeline'),keys,log);
+  bench.append(lane,db);root.append(style,bench,result,next);
+  function draw() {
+    const {phase,trace,rows,conflict}=model(schedule,guarded);
+    controls.forEach((b,i)=>{
+      const id='AB'[i];b.disabled=phase[id]===2;
+      b.textContent=`${id} · ${['Check','Insert','Done'][phase[id]]}`;
+    });
+    log.replaceChildren(...trace.map(line=>el('li',line)));
+    db.replaceChildren(el('h2',`02   /   handles · ${rows.length} ${rows.length===1?'row':'rows'}`),el('p',guarded?'UNIQUE(handle)':'No unique constraint'));
+    if (!rows.length) db.append(el('p','∅  empty table'));
+    rows.forEach((id,i)=>db.append(el('p',`0${i+1}   @nova   owner ${id}`)));
+    const done=phase.A===2 && phase.B===2;
+    next.hidden=!(guarded ? conflict : rows.length===2);
+    result.textContent=done ? (next.hidden ? 'Serial schedule: the later check saw the committed row. Retry with overlapping checks.' :
+      conflict ? `${conflict} lost the race. Return 409 and ask for another handle.` : 'Duplicate! Both transactions committed from a stale observation.') : trace.at(-1) || 'Choose the first request.';
+    if(done && !next.hidden) next.focus({preventScroll:true});
+  }
+  draw();return true;
+};
+
+const deck = JSON.parse(document.querySelector('#source').textContent);
+const game = session(deck, () => localStorage);
+const main = document.querySelector('main'), footer = document.querySelector('footer');
+const fa = deck.lang === 'fa';
+const t = (en, ir) => fa ? ir : en;
+const number = n => n.toLocaleString(deck.lang);
+let controller;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text != null) {
+    if (fa && tag !== 'style' && typeof text === 'string') {
+      for (const piece of text.split(/([A-Za-z0-9][A-Za-z0-9:._/@-]*(?: [A-Za-z0-9:._/@-]+)*)/g)) {
+        if (/^[A-Za-z0-9]/.test(piece)) {
+          const iso = document.createElement('bdi');
+          iso.dir = 'ltr'; iso.textContent = piece; node.append(iso);
+        } else node.append(piece);
+      }
+    } else node.textContent = text;
+  }
+  if (cls) node.className = cls;
+  return node;
+}
+
+function render(focus = true) {
+  controller?.abort();
+  controller = new AbortController();
+  const {signal} = controller;
+  const {scene, history, epoch} = game;
+  const choose = id => {
+    if (!signal.aborted && game.choose(id, epoch)) render();
+  };
+  function button(label, fn, cls = 'utility') {
+    const b = el('button', label, cls);
+    b.addEventListener('click', event => {if (event.detail < 2) fn()}, {signal});
+    return b;
+  }
+  const heading = el('h1',scene.title);
+  heading.tabIndex = -1;
+  main.replaceChildren(); footer.replaceChildren();
+  if (game.preview) main.append(el('strong',t('Preview · unscored','پیش‌نمایش بدون امتیاز')));
+  const feedback = el('div', null, 'feedback');
+  feedback.setAttribute('role','status');
+  main.append(heading, feedback);
+  const last = history.at(-1);
+  if (last?.why) feedback.append(el('strong',last.label), ' — ', el('span',last.why));
+  if (scene.body) main.append(el('p', scene.body,'lead'));
+  if (scene.image) {
+    const img = el('img'); img.alt = scene.alt; img.src = scene.image; main.append(img);
+  }
+  if (scene.audio) {
+    const audio = el('audio'); audio.controls = true; audio.src = scene.audio;
+    signal.addEventListener('abort', () => audio.pause()); main.append(audio);
+  }
+  if (scene.hint) {
+    const hint = el('details');
+    hint.append(el('summary', t('Hint','راهنمایی')), el('p', scene.hint)); main.append(hint);
+  }
+  const root = el('div',null,'experiment'); main.append(root);
+  const override = scene.view && views[scene.view]({root,scene,deck,history,signal,choose,el,number,button});
+  const actions = el('div', null, 'actions');
+  if (override !== true) for (const c of scene.choices || []) {
+    const b = button(c.label, () => choose(c.id), 'choice');
+    if (!game.available(c)) {b.disabled = true; b.append(t(' · Locked',' · قفل'))}
+    actions.append(b);
+  }
+  if (game.complete && deck.scenes.some(s => s.choices?.some(c => c.points))) {
+    main.append(el('strong',t('Score: ','امتیاز: ')+number(game.score),'score'));
+  }
+  if (game.complete) actions.append(button(t('Replay','بازی دوباره'), () => {game.reset(); render()},'choice'));
+  main.append(actions);
+  if (history.length) footer.append(button(t('Back','بازگشت'), () => {game.back(); render()}));
+  if (override === true && !scene.end) footer.append(button(t('Retry','تلاش دوباره'), () => render()));
+  footer.append(button(t('Reset','شروع از نو'), () => {game.reset(); render()}));
+  if (deck.presenter) {
+    if (game.preview) footer.append(button(t('Resume','ادامه'), () => {if (game.resume()) render()}));
+    const select = el('select'); select.setAttribute('aria-label', t('Preview scene','پیش‌نمایش صحنه'));
+    select.add(new Option(t('Preview…','پیش‌نمایش…'), ''));
+    for (const s of deck.scenes) select.add(new Option(s.title, s.id));
+    select.onchange = () => {if (game.jump(select.value)) render()}; footer.append(select);
+  }
+  const transfer = el('details'), box = el('textarea'), error = el('div');
+  const label = t('Progress','ذخیره و بازیابی');
+  error.setAttribute('role','alert');
+  box.dir = 'ltr'; box.setAttribute('aria-label',label);
+  box.value = game.preview ? '' : game.export();
+  transfer.append(el('summary', label), el('p',t('Copy to save, or paste to resume.','برای ذخیره کپی کنید یا برای ادامه اینجا بچسبانید.')),box,
+    button(t('Import','بازیابی'), () => {
+      if (game.restore(box.value)) render();
+      else error.textContent = t('Invalid progress','ذخیره معتبر نیست');
+    }),error);
+  footer.append(transfer);
+  if (focus) {heading.focus({preventScroll:true}); window.scrollTo(0,0)}
+}
+render(false);
+
+</script>
+</body></html>

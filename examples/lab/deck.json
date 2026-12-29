@@ -1,0 +1,13 @@
+{
+  "version":1,"id":"lab-v1","lang":"en","theme":"console","entry":"predict","title":"The Concurrency Lab",
+  "scenes":[
+    {"id":"predict","title":"One handle. Two requests.","view":"forecast","body":"A and B both read an empty table before either writes. Each uses its own transaction. Without a unique constraint, how many rows can commit?",
+     "choices":[{"id":"one","label":"Only one row","to":"race","why":"Transactions group work, but these reads do not reserve an absent key. Test your prediction."},
+     {"id":"two","label":"Two rows","to":"race","why":"Both checks can pass before either insert. Reproduce that overlap."}]},
+    {"id":"race","title":"Make the race happen.","view":"trace","body":"Advance either request one step at a time. Try to commit two copies of @nova.","hint":"Check A, check B, then insert both.",
+     "choices":[{"id":"reproduced","label":"Add UNIQUE(handle)","to":"guard","why":"The second stale check let a duplicate through. Now the database enforces the invariant."}]},
+    {"id":"guard","title":"Race the constraint.","view":"trace","body":"Interleave both checks again. Use INSERT … ON CONFLICT (handle) DO NOTHING RETURNING id. An empty result means handle taken.",
+     "choices":[{"id":"resolved","label":"Explain the result","to":"report","why":"Only one insert returned an ID. The other request received an explicit conflict response."}]},
+    {"id":"report","title":"Protect the write.","end":true,"body":"Two stale reads, two rows without protection, one with UNIQUE. Keep the precheck for feedback, never as the guarantee. Our deterministic READ COMMITTED model uses ordinary non-locking reads and atomic insert + commit steps. Real overlapping writes may wait. Stronger isolation may instead abort a transaction and require a retry."}
+  ]
+}

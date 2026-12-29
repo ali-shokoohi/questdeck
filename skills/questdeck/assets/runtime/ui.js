@@ -9,7 +9,7 @@ let controller;
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text != null) {
-    if (fa && typeof text === 'string') {
+    if (fa && tag !== 'style' && typeof text === 'string') {
       for (const piece of text.split(/([A-Za-z0-9][A-Za-z0-9:._/@-]*(?: [A-Za-z0-9:._/@-]+)*)/g)) {
         if (/^[A-Za-z0-9]/.test(piece)) {
           const iso = document.createElement('bdi');
@@ -70,9 +70,10 @@ function render(focus = true) {
   if (game.complete) actions.append(button(t('Replay','بازی دوباره'), () => {game.reset(); render()},'choice'));
   main.append(actions);
   if (history.length) footer.append(button(t('Back','بازگشت'), () => {game.back(); render()}));
-  if (scene.view && !scene.end) footer.append(button(t('Retry','تلاش دوباره'), () => render()));
+  if (override === true && !scene.end) footer.append(button(t('Retry','تلاش دوباره'), () => render()));
   footer.append(button(t('Reset','شروع از نو'), () => {game.reset(); render()}));
   if (deck.presenter) {
+    if (game.preview) footer.append(button(t('Resume','ادامه'), () => {if (game.resume()) render()}));
     const select = el('select'); select.setAttribute('aria-label', t('Preview scene','پیش‌نمایش صحنه'));
     select.add(new Option(t('Preview…','پیش‌نمایش…'), ''));
     for (const s of deck.scenes) select.add(new Option(s.title, s.id));

@@ -3,6 +3,7 @@ function session(deck, storage) {
   const scenes = new Map(deck.scenes.map(s => [s.id, s]));
   const key = `questdeck:${deck.version}:${deck.id}`;
   let start = deck.entry, history = [], epoch = 0, preview = false;
+  let checkpoint;
   const at = path => path.at(-1)?.to ?? start;
   const allowed = (c, path) => !c.requires || path.some(x => x.id === c.requires);
   function step(path, id) {
@@ -33,9 +34,11 @@ function session(deck, storage) {
     reset() {preview = false; start = deck.entry; commit([])},
     jump(id) {
       if (!deck.presenter || !scenes.has(id)) return false;
+      if (!preview) checkpoint = api.export();
       preview = true; start = id;
       return commit([]);
     },
+    resume() {return preview && api.restore(checkpoint)},
     export() {return JSON.stringify({key, path:history.map(c => c.id)})},
     restore(text) {
       let saved;

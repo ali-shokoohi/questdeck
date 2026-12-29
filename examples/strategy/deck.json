@@ -1,0 +1,10 @@
+{
+  "version":1,"id":"portfolio-v1","title":"Product Strategy Simulator","lang":"en","theme":"editorial","entry":"allocate","presenter":true,
+  "scenes":[
+    {"id":"allocate","title":"Growth has a price.","view":"portfolio","body":"One hundred units. Two possible quarters. Move five units at a time to see who benefits. Reduce one line before funding another.",
+     "choices":[{"id":"growth","label":"Prioritize adoption","to":"memo","why":"Acquisition funds more first visits. Test whether the customers you win come back."},
+     {"id":"loyalty","label":"Prioritize retention","to":"memo","why":"Reliability and support protect repeat visits. Check whether fewer newcomers limit the next quarter."},
+     {"id":"balance","label":"Protect both","to":"memo","why":"Maximizing the lower index hedges against a weak link, at the expense of a higher peak."}]},
+    {"id":"memo","title":"What will you measure?","end":true,"body":"Your recommendation determines the first risk to investigate. Compare first-use activation with 30-day return for the same cohort. Replace the fictional weights with evidence before investing. Replay to test another allocation."}
+  ]
+}

@@ -53,3 +53,11 @@ test('presenter preview never adds credit', () => {
   assert.equal(g.score,0); assert.equal(g.complete,false);
   g.reset(); assert.ok(!g.preview);
 });
+test('presenter can recover the original path without storage',()=>{
+  const game=session({version:1,id:'demo',entry:'start',presenter:true,scenes:[
+    {id:'start',choices:[{id:'ok',to:'end',points:1}]},{id:'end',end:true}
+  ]});
+  game.choose('ok');game.jump('start');game.jump('end');
+  assert.equal(game.score,0);assert.equal(game.resume(),true);
+  assert.equal(game.complete,true);assert.equal(game.score,1);
+});
