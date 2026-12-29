@@ -24,4 +24,6 @@ views.heat = ({root, signal, el}) => {
 };
 ```
 
-Build DOM with `el(tag,text,className)` and append under root. Also receives `scene`, `deck`, active `history` choice objects, `choose(id)` and `number(value)`. To replace default actions return `true` and provide accessible equivalents. Keep experiments transient; commit outcomes via choose only. Abort timers, listeners and animations on signal. Never evaluate imported code.
+Build DOM with `el(tag,text,className)` and append under root. Also receives `scene`, `deck`, active `history` choice objects, `choose(id)`, `button(label,fn,className)` and `number(value)`. To replace default actions return `true` and provide accessible equivalents. Keep experiments transient; commit outcomes via choose only. Abort timers, listeners and animations on signal. Never evaluate imported code.
+
+Returning to an ancestor immediately erases decisions from that scene onward. Every reachable non-ending state must also offer a forward exit (not just a return); validation caps exploration at 100,000 states. Progress stores accepted choices only. Preview never saves or scores; import the previous code to resume, Reset to clear.
